@@ -34,7 +34,6 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FBF9F4; color: #3A3835; }
         h1, h2, h3, .font-heading { font-family: 'Quicksand', sans-serif; font-weight: 700; }
         
-        /* Animasi Tanaman Marah (Bergetar) */
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-4px) rotate(-1deg); }
@@ -42,7 +41,6 @@
         }
         .animate-shake { animation: shake 0.3s ease-in-out infinite; }
 
-        /* Animasi Daun Gugur untuk Sedih */
         @keyframes leafFall {
             0% { transform: translateY(0) rotate(0deg); opacity: 1; }
             100% { transform: translateY(80px) rotate(90deg); opacity: 0; }
@@ -63,32 +61,35 @@
     </header>
 
     <!-- MAIN CONTAINER -->
-    <main class="max-w-md mx-auto w-full px-4 mt-4 flex-1 space-y-5">
+    <main class="max-w-md mx-auto w-full px-4 mt-4 flex-1 space-y-4">
         
+        <!-- PENGINGAT HARIAN (DAILY REMINDER BAND) -->
+        <div id="daily-reminder-banner" class="bg-orange-50 border border-orange-100 rounded-2xl p-3 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2">
+                <span class="text-lg" id="reminder-icon">⚠️</span>
+                <p id="reminder-text-banner" class="text-xs font-medium text-gray-700">Kamu belum menyiram tanaman dengan mood hari ini!</p>
+            </div>
+            <span class="text-[10px] bg-white px-2 py-0.5 rounded-full text-orange-600 font-bold uppercase tracking-wider" id="reminder-status-tag">Penting</span>
+        </div>
+
         <!-- VIRTUAL PLANT DISPLAY CARD -->
-        <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm relative overflow-hidden flex flex-col items-center justify-center min-h-[260px]">
-            <!-- Area Partikel Daun Gugur -->
+        <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm relative overflow-hidden flex flex-col items-center justify-center min-h-[250px]">
             <div id="particle-area" class="absolute inset-0 pointer-events-none"></div>
 
-            <!-- Tampilan Visual Pohon (Berubah via JS) -->
             <div id="plant-box" class="flex flex-col items-center transition-all duration-500 transform origin-bottom">
-                <!-- Batang & Daun (Emoji representasi) -->
                 <div id="plant-graphics" class="text-7xl transition-all duration-500 filter drop-shadow-sm">🌱</div>
-                <!-- Wajah Pohon -->
                 <div id="plant-face" class="text-sm font-mono mt-2 bg-clay/30 px-2 py-0.5 rounded-full text-gray-600 font-bold">( -_ -)</div>
             </div>
 
-            <!-- Pot Tanaman -->
             <div class="w-24 h-10 bg-terracotta rounded-b-xl rounded-t-sm shadow-md mt-1 border-t-2 border-white/20 flex items-center justify-center">
                 <span class="text-[9px] text-white font-bold font-heading tracking-wider uppercase">SAFE SPACE</span>
             </div>
 
-            <!-- Status Pot Saat Ini -->
-            <p id="plant-status" class="text-xs font-medium text-gray-400 mt-3 text-center">Tanamanmu dalam kondisi tenang.</p>
+            <p id="plant-status" class="text-xs font-medium text-gray-400 mt-3 text-center">Tanamanmu menunggu sapaan emosimu hari ini.</p>
         </div>
 
         <!-- MOOD SELECTOR SECTION -->
-        <div class="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm space-y-3">
             <h3 class="font-heading text-sm text-center text-gray-500">Bagaimana perasaanmu saat ini?</h3>
             <div class="grid grid-cols-5 gap-2">
                 <button onclick="selectMood('senang')" class="flex flex-col items-center p-2 rounded-2xl bg-gray-50 hover:bg-orange-50 transition-all border border-transparent" id="btn-senang">
@@ -114,25 +115,31 @@
             </div>
 
             <!-- ALASAN COLUMN -->
-            <div class="space-y-1.5 pt-2">
+            <div class="space-y-1.5 pt-1">
                 <label class="text-xs font-semibold text-gray-500 block">Ceritakan sedikit alasannya (Rahasia/Privat):</label>
                 <div class="flex gap-2">
-                    <input type="text" id="mood-reason" class="w-full bg-gray-50 text-xs rounded-xl px-3 py-2.5 focus:outline-none border border-transparent focus:border-terracotta/30" placeholder="Misal: Senang karena tugas kelompok selesai...">
+                    <input type="text" id="mood-reason" class="w-full bg-gray-50 text-xs rounded-xl px-3 py-2.5 focus:outline-none border border-transparent focus:border-terracotta/30" placeholder="Apa yang membuatmu merasakannya?">
                     <button onclick="saveMoodEntry()" class="bg-terracotta hover:bg-opacity-90 text-white font-semibold text-xs px-4 rounded-xl transition-all shadow-sm">Simpan</button>
                 </div>
             </div>
         </div>
 
-        <!-- REWARD MODAL / NOTIFICATION PANEL -->
-        <div id="reward-box" class="hidden bg-amber-50 border border-amber-200 rounded-3xl p-4 shadow-sm flex items-start gap-3 transition-all duration-300">
-            <span class="text-2xl mt-0.5">🎁</span>
-            <div>
-                <h4 class="font-heading text-xs font-bold text-amber-800">Self-Care Reward Untukmu!</h4>
-                <p id="reward-text" class="text-xs text-amber-900/80 mt-0.5">Kamu hebat hari ini! Karena mood-mu baik, rawat kebahagiaan itu dengan memberikan traktiran kecil atau istirahat yang cukup ya!</p>
+        <!-- REWARD & DYNAMIC COUNSELING QUOTES MODAL -->
+        <div id="reward-box" class="hidden bg-amber-50 border border-amber-200 rounded-3xl p-4 shadow-sm space-y-3 transition-all duration-300">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl mt-0.5" id="reward-icon-box">🎁</span>
+                <div>
+                    <h4 class="font-heading text-xs font-bold text-amber-800" id="reward-title-box">Self-Care Reward Untukmu!</h4>
+                    <p id="reward-text" class="text-xs text-amber-900/80 mt-0.5">Memuat saran...</p>
+                </div>
+            </div>
+            <div class="bg-white/80 border border-amber-100 p-3 rounded-2xl italic text-xs text-gray-600 font-medium text-center relative">
+                <span class="absolute -top-2 left-3 bg-amber-200 text-amber-800 text-[9px] font-bold px-1.5 rounded-full not-italic">Pesan BK untukmu 💌</span>
+                <span id="dynamic-quote">"Setiap emosi yang hadir itu valid. Tarik napas, kamu sudah melangkah sejauh ini."</span>
             </div>
         </div>
 
-        <!-- TRACKER / ANALYTICS CHART -->
+        <!-- TRACKER CHART -->
         <div class="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm">
             <h3 class="font-heading text-sm mb-2 text-charcoal flex items-center gap-1.5">📊 Perkembangan Kebun Emosiku</h3>
             <div class="w-full h-36 relative">
@@ -142,7 +149,7 @@
     </main>
 
     <!-- FOOTER BK BRANDING -->
-    <footer class="max-w-md mx-auto w-full text-center px-4 mt-6">
+    <footer class="max-w-md mx-auto w-full text-center px-4 mt-4">
         <p class="text-[10px] text-gray-400 font-medium">Bimbingan & Konseling Edukasi © 2026 | Dibuat dengan 🤍</p>
     </footer>
 
@@ -150,11 +157,46 @@
     <script>
         let gardenState = {
             selectedMood: '',
-            historyData: [2, 2, 2, 2, 2, 2, 2] // Default nilai tengah (Biasa Saja)
+            lastCheckInDate: '', // Menyimpan tanggal check-in terakhir
+            historyData: [2, 2, 2, 2, 2, 2, 2]
         };
 
         const moodValues = { 'sedih': 0, 'cemas': 1, 'biasa': 2, 'marah': 3, 'senang': 4 };
         let chartInstance = null;
+
+        // Kumpulan Quotes & Reward Berdasarkan Mood Khusus BK
+        const counselingData = {
+            senang: {
+                title: "Pertahankan Energimu! ✨",
+                icon: "🎉",
+                reward: "Hari ini mood-mu luar biasa mekar! Yuk, rayakan kebahagiaan kecil ini dengan menikmati camilan favoritmu atau mendengarkan lagu paling riang!",
+                quote: "Kebahagiaan bukan tentang tidak adanya masalah, melainkan kemampuan untuk mensyukuri kebaikan-kebaikan kecil hari ini. Bagikan senyummu pada dunia! 🌻"
+            },
+            biasa: {
+                title: "Hari yang Damai 🕊️",
+                icon: "🔋",
+                reward: "Hari yang tenang adalah berkah tersembunyi. Hadiahi dirimu waktu istirahat sejenak 15 menit dari layar HP untuk sekadar melakukan peregangan.",
+                quote: "Tidak setiap hari harus menjadi luar biasa. Hari yang biasa-biasa saja adalah ruang yang tepat untuk mengumpulkan tenaga dan beristirahat dalam damai."
+            },
+            sedih: {
+                title: "Pelukan Virtual Untukmu 🧸",
+                icon: "❤️",
+                reward: "Menangis atau merasa lelah itu sangat manusiawi. Hadiahi dirimu segelas air hangat, selimut yang nyaman, dan izin untuk beristirahat tanpa rasa bersalah.",
+                quote: "Pelangi butuh hujan untuk muncul, begitupun dirimu. Merasa sedih bukan berarti kamu lemah, itu tanda jiwamu sedang memproses kehidupan. Esok akan lebih baik. 🌧️"
+            },
+            marah: {
+                title: "Cooling Down Zone 🧊",
+                icon: "🌊",
+                reward: "Energimu sedang meluap panas. Yuk, rilis rasa kesalmu dengan meremas bantal, minum air es dingin, atau menuliskan semua kekesalanmu di kertas lalu merobeknya!",
+                quote: "Marah adalah sinyal bahwa ada batasan dirimu yang terganggu. Tarik napas dalam 4 detik, tahan 4 detik, embuskan 4 detik. Ambil kendali atas dirimu sendiri."
+            },
+            cemas: {
+                title: "Kamu Aman di Sini 🛡️",
+                icon: "🍃",
+                reward: "Pikiranmu sedang terlalu penuh (overthinking). Coba teknik grounding: Sebutkan 3 benda di sekitarmu yang bisa kamu lihat, dan rasakan pijakan kakimu di lantai.",
+                quote: "Kecemasan adalah cerita masa depan yang belum tentu terjadi yang dibuat oleh pikiranmu. Fokuslah pada detik ini, apa yang bisa kamu kendalikan sekarang. Kamu aman."
+            }
+        };
 
         window.onload = function() {
             if (localStorage.getItem('myMoodGardenState')) {
@@ -163,19 +205,44 @@
                 } catch(e) { console.error(e); }
             }
             initMoodChart();
-            // Kembalikan ke visual awal dari memori terakhir
+            checkDailyReminder();
+            
             if (gardenState.selectedMood) {
                 applyPlantVisual(gardenState.selectedMood);
             }
         };
 
+        // Fungsi Memeriksa Apakah Sudah Check-In Hari Ini
+        function checkDailyReminder() {
+            const todayStr = new Date().toDateString();
+            const banner = document.getElementById('daily-reminder-banner');
+            const textBanner = document.getElementById('reminder-text-banner');
+            const iconBanner = document.getElementById('reminder-icon');
+            const tagBanner = document.getElementById('reminder-status-tag');
+
+            if (gardenState.lastCheckInDate === todayStr) {
+                // Jika sudah check in hari ini
+                banner.className = "bg-emerald-50 border border-emerald-100 rounded-2xl p-3 flex items-center justify-between shadow-sm animate-pulse";
+                textBanner.innerText = "Bagus! Tanamanmu sudah disiram nutrisi emosi hari ini! 🌸";
+                textBanner.className = "text-xs font-semibold text-emerald-800";
+                iconBanner.innerText = "✅";
+                tagBanner.className = "text-[10px] bg-white px-2 py-0.5 rounded-full text-emerald-600 font-bold uppercase tracking-wider";
+                tagBanner.innerText = "Sehat";
+            } else {
+                // Jika belum check-in atau ganti hari
+                banner.className = "bg-orange-50 border border-orange-100 rounded-2xl p-3 flex items-center justify-between shadow-sm";
+                textBanner.innerText = "Penting: Siram tanamanmu dengan check-in emosimu hari ini ya!";
+                textBanner.className = "text-xs font-medium text-gray-700";
+                iconBanner.innerText = "⚠️";
+                tagBanner.className = "text-[10px] bg-white px-2 py-0.5 rounded-full text-orange-600 font-bold uppercase tracking-wider";
+                tagBanner.innerText = "Penting";
+            }
+        }
+
         function selectMood(mood) {
             gardenState.selectedMood = mood;
-            
-            // Beri tanda aktif pada tombol yang dipilih
             document.querySelectorAll('.grid button').forEach(btn => btn.classList.remove('border-terracotta', 'bg-orange-50'));
             document.getElementById(`btn-${mood}`).classList.add('border-terracotta', 'bg-orange-50');
-
             applyPlantVisual(mood);
         }
 
@@ -186,46 +253,31 @@
             const plantStatus = document.getElementById('plant-status');
             const particleArea = document.getElementById('particle-area');
 
-            // Reset kelas animasi dasar
             plantBox.className = "flex flex-col items-center transition-all duration-500 transform origin-bottom";
             particleArea.innerHTML = ''; 
 
             if (mood === 'senang') {
-                plantGraphics.innerText = "🌸";
-                plantGraphics.style.transform = "scale(1.25)";
-                plantFace.innerText = "(^▽^)";
-                plantStatus.innerText = "Luar biasa! Tanamanmu tumbuh subur dan bermekaran indah!";
+                plantGraphics.innerText = "🌸"; plantGraphics.style.transform = "scale(1.25)";
+                plantFace.innerText = "(^▽^)"; plantStatus.innerText = "Luar biasa! Tanamanmu tumbuh subur dan bermekaran indah!";
             } else if (mood === 'biasa') {
-                plantGraphics.innerText = "🌱";
-                plantGraphics.style.transform = "scale(1.0)";
-                plantFace.innerText = "( -_ -)";
-                plantStatus.innerText = "Tanamanmu dalam keadaan tenang dan seimbang.";
+                plantGraphics.innerText = "🌱"; plantGraphics.style.transform = "scale(1.0)";
+                plantFace.innerText = "( -_ -)"; plantStatus.innerText = "Tanamanmu dalam keadaan tenang dan seimbang.";
             } else if (mood === 'sedih') {
-                plantGraphics.innerText = "🍂";
-                plantGraphics.style.transform = "scale(0.9) rotate(-10deg)";
-                plantFace.innerText = "(ಥ_ಥ)";
-                plantStatus.innerText = "Tanamanmu agak layu. Tidak apa-apa untuk merasa sedih...";
-                
-                // Efek daun gugur
+                plantGraphics.innerText = "🍂"; plantGraphics.style.transform = "scale(0.9) rotate(-10deg)";
+                plantFace.innerText = "(ಥ_ಥ)"; plantStatus.innerText = "Tanamanmu agak layu. Tidak apa-apa untuk merasa sedih...";
                 for(let i=0; i<3; i++) {
                     let leaf = document.createElement('div');
-                    leaf.className = 'leaf-particle';
-                    leaf.innerText = '🍃';
-                    leaf.style.left = Math.random() * 80 + 10 + '%';
-                    leaf.style.animationDelay = (i * 0.6) + 's';
+                    leaf.className = 'leaf-particle'; leaf.innerText = '🍃';
+                    leaf.style.left = Math.random() * 80 + 10 + '%'; leaf.style.animationDelay = (i * 0.6) + 's';
                     particleArea.appendChild(leaf);
                 }
             } else if (mood === 'marah') {
-                plantGraphics.innerText = "🌵";
-                plantGraphics.style.transform = "scale(1.1)";
-                plantBox.classList.add('animate-shake');
-                plantFace.innerText = "( >_< )";
+                plantGraphics.innerText = "🌵"; plantGraphics.style.transform = "scale(1.1)";
+                plantBox.classList.add('animate-shake'); plantFace.innerText = "( >_< )";
                 plantStatus.innerText = "Tanamanmu menegang dan berduri. Tarik napas perlahan ya...";
             } else if (mood === 'cemas') {
-                plantGraphics.innerText = "🌿";
-                plantGraphics.style.transform = "scale(0.85)";
-                plantFace.innerText = "(O_O)";
-                plantStatus.innerText = "Tanamanmu menyusut karena cemas. Kamu aman di ruang ini.";
+                plantGraphics.innerText = "🌿"; plantGraphics.style.transform = "scale(0.85)";
+                plantFace.innerText = "(O_O)"; plantStatus.innerText = "Tanamanmu menyusut karena cemas. Kamu aman di ruang ini.";
             }
         }
 
@@ -237,37 +289,37 @@
 
             const reasonInput = document.getElementById('mood-reason');
             const rewardBox = document.getElementById('reward-box');
+            const rewardTitleBox = document.getElementById('reward-title-box');
+            const rewardIconBox = document.getElementById('reward-icon-box');
             const rewardText = document.getElementById('reward-text');
+            const dynamicQuote = document.getElementById('dynamic-quote');
 
-            // Masukkan nilai koordinat ke grafik berdasarkan hari ini (Senin-Minggu)
+            // Set Tanggal Check-in Terakhir ke Hari Ini
+            gardenState.lastCheckInDate = new Date().toDateString();
+
             const dayIndex = new Date().getDay();
             let convertedIndex = dayIndex - 1 === -1 ? 6 : dayIndex - 1;
             gardenState.historyData[convertedIndex] = moodValues[gardenState.selectedMood];
 
-            // Simpan ke local storage
             localStorage.setItem('myMoodGardenState', JSON.stringify(gardenState));
 
-            // Update Grafik secara real-time
             if(chartInstance) {
                 chartInstance.data.datasets[0].data = gardenState.historyData;
                 chartInstance.update();
             }
 
-            // Fitur REWARD (Hanya muncul jika mood-nya Senang)
-            if (gardenState.selectedMood === 'senang') {
-                const rewards = [
-                    "Kamu hebat hari ini! Rawat kebahagiaanmu dengan dengerin lagu favorit atau chatting bareng sahabat terdekatmu! 🎧✨",
-                    "Mood baik terpantau! Yuk, apresiasi diri sendiri dengan jajan boba/makanan kesukaanmu sepulang sekolah nanti! 🧋🍰",
-                    "Energi positifmu luar biasa! Bagikan senyumanmu ke orang di rumah hari ini sebagai bentuk rasa syukur ya! 🌻🌈"
-                ];
-                rewardText.innerText = rewards[Math.floor(Math.random() * rewards.length)];
-                rewardBox.classList.remove('hidden');
-            } else {
-                rewardBox.classList.add('hidden');
-            }
+            // AMBIL QUOTE & REWARD DINAMIS SESUAI MOOD
+            const data = counselingData[gardenState.selectedMood];
+            rewardTitleBox.innerText = data.title;
+            rewardIconBox.innerText = data.icon;
+            rewardText.innerText = data.reward;
+            dynamicQuote.innerText = data.quote;
 
-            alert("Jurnal emosimu berhasil disimpan ke memori tanaman! 🌿");
-            reasonInput.value = ''; // Reset kotak teks
+            rewardBox.classList.remove('hidden');
+            checkDailyReminder(); // Perbarui status spanduk pengingat harian
+
+            alert("Jurnal emosi berhasil disimpan ke memori tanaman! 🌿");
+            reasonInput.value = '';
         }
 
         function initMoodChart() {
@@ -293,8 +345,7 @@
                     maintainAspectRatio: false,
                     scales: {
                         y: {
-                            min: 0,
-                            max: 4,
+                            min: 0, max: 4,
                             ticks: {
                                 callback: function(value) {
                                     const labels = ['🥺 Layu', '😰 Cemas', '😴 Biasa', '😠 Tegang', '🌸 Mekar'];
